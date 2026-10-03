@@ -6,6 +6,7 @@ import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.SQLRestriction;
 import org.hibernate.annotations.UpdateTimestamp;
+import org.springframework.data.domain.Persistable;
 
 import java.time.LocalDateTime;
 import java.util.Set;
@@ -17,13 +18,14 @@ import java.util.Set;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-// Hibernate 6 replacement for @Where. This automatically filters out deleted users from standard JPA queries.
 @SQLRestriction("status != 'DELETED'")
-public class User {
+public class User implements Persistable<Long> {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Transient
+    private boolean isNewEntity = true;
 
     @Column(unique = true, nullable = false, length = 50)
     private String username;
@@ -47,7 +49,6 @@ public class User {
     @Column(nullable = false, length = 20)
     private UserStatus status;
 
-    // Storing roles as strings inside a collection table for simple synchronization with the Auth Service
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "user_roles", joinColumns = @JoinColumn(name = "user_id"))
     @Column(name = "role")
@@ -60,4 +61,15 @@ public class User {
     @UpdateTimestamp
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
+
+    @Override
+    public boolean isNew() {
+        return isNewEntity;
+    }
+
+    @PostLoad
+    @PostPersist
+    void markNotNew() {
+        this.isNewEntity = false;
+    }
 }

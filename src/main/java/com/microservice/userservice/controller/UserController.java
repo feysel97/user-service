@@ -20,14 +20,12 @@ public class UserController {
 
     private final UserService userService;
 
-    // 1. Get my own profile (Extracts username from the JWT token automatically!)
     @GetMapping("/me")
     public ResponseEntity<UserProfileResponse> getMyProfile(Principal principal) {
         UserProfileResponse response = userService.getProfileByUsername(principal.getName());
         return ResponseEntity.ok(response);
     }
 
-    // 2. Update my own profile
     @PutMapping("/me")
     public ResponseEntity<UserProfileResponse> updateMyProfile(
             Principal principal,
@@ -37,14 +35,12 @@ public class UserController {
         return ResponseEntity.ok(response);
     }
 
-    // 3. Deactivate my own account
     @DeleteMapping("/me")
     public ResponseEntity<String> deactivateMyAccount(Principal principal) {
         userService.deactivateAccount(principal.getName());
         return ResponseEntity.ok("Account deactivated successfully");
     }
 
-    // 4. Search users (Pagination is injected automatically via URL parameters like ?page=0&size=10)
     @PreAuthorize("hasAuthority('ROLE_ADMIN')")
     @GetMapping("/search")
     public ResponseEntity<Page<UserProfileResponse>> searchUsers(

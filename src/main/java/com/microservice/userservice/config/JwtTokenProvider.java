@@ -18,7 +18,6 @@ public class JwtTokenProvider {
 
     private final SecretKey mainSigningKey;
 
-    // Injecting the secret string from application.yml
     public JwtTokenProvider(@Value("${app.jwt.secret}") String secretKeyString) {
         try {
             System.out.println("Initializing JwtTokenProvider with key length: " + secretKeyString.length());
@@ -31,7 +30,6 @@ public class JwtTokenProvider {
         }
     }
 
-    // Validates the token structure and expiration against the shared secret signature
     public boolean validateToken(String token) {
         try {
             Jwts.parser()
@@ -40,23 +38,19 @@ public class JwtTokenProvider {
                     .parseSignedClaims(token);
             return true;
         } catch (JwtException | IllegalArgumentException e) {
-            // TEMPORARY: Print the exact error to the console for debugging
             System.out.println("JWT Validation Failed: " + e.getMessage());
             e.printStackTrace();
             return false;
         }
     }
 
-    // Extracts the username (Subject) from the token
     public String getUsernameFromToken(String token) {
         return getClaims(token).getSubject();
     }
 
-    // Extracts roles/authorities claim from the token
     @SuppressWarnings("unchecked")
     public List<String> getRolesFromToken(String token) {
         Claims claims = getClaims(token);
-        // Assumes your Auth Service puts roles under a "roles" claim array
         return claims.get("roles", List.class);
     }
 
