@@ -4,7 +4,9 @@ import com.microservice.userservice.dto.UserProfileResponse;
 import com.microservice.userservice.dto.UserUpdateRequest;
 import com.microservice.userservice.entity.User;
 import com.microservice.userservice.enums.UserStatus;
+import com.microservice.userservice.event.NotificationEvent;
 import com.microservice.userservice.exception.UserNotFoundException;
+import com.microservice.userservice.publisher.NotificationEventPublisher;
 import com.microservice.userservice.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -17,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
+    private final NotificationEventPublisher notificationEventPublisher;
 
     @Override
     @Transactional(readOnly = true)
@@ -43,10 +46,19 @@ public class UserServiceImpl implements UserService {
     @Override
     @Transactional
     public void deactivateAccount(String username) {
-        User user = fetchUserByUsername(username);
-        // Instead of deleting the record, soft-delete / deactivate it
+        User user = fetchUserByUsername(username); // Assuming this throws if not found
+
         user.setStatus(UserStatus.INACTIVE);
         userRepository.save(user);
+
+        NotificationEvent event = NotificationEvent.builder()
+                .eventType("ACCOUNT_DEACTIVATED")
+                .email(user.getEmail())
+                .username(user.getUsername())
+                .metadata(java.util.Map.of("userId", user.getId()))
+                .build();
+
+        notificationEventPublisher.publishEvent("user.account.deactivated", event);
     }
 
     @Override

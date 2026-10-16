@@ -42,9 +42,10 @@ out/
 # Environment files
 .env
 
-# Application secrets/configuration
-src/main/resources/application.yaml
-
 # OS files
 .DS_Store
 Thumbs.db
+
+### Spring Boot Configs ###
+src/main/resources/application.yaml
+src/main/resources/application.properties

@@ -39,9 +39,9 @@ This service demonstrates advanced microservice patterns, acting as a protected 
 This service does **not** handle user registration or password verification. It operates downstream from the Identity Provider (Auth Service) using two distinct communication channels:
 
 **1. Asynchronous Data Synchronization (RabbitMQ)**
-1. The Auth Service publishes a `UserRegisteredEvent` containing the generated `userId`, `username`, and `email`.
-2. The User Service consumes this event via `@RabbitListener`.
-3. The listener maps fallback values for non-nullable constraints and uses `Persistable.isNew()` to force an immediate SQL `INSERT`, bootstrapping the profile record.
+1. The Auth Service publishes a NotificationEvent with a USER_REGISTERED type containing the generated userId, username, and email in the payload metadata.
+2. The User Service consumes this event via @RabbitListener, extracting the ID to bootstrap the local profile."
+3. Outgoing Events: When a user deletes their account (DELETE /api/v1/users/me), the service publishes an ACCOUNT_DEACTIVATED event to the RabbitMQ exchange for the Notification Service to consume.
 
 **2. Synchronous API Requests (JWT)**
 1. Client authenticates with the Auth Service and receives an Access Token.
