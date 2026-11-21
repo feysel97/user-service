@@ -6,7 +6,7 @@ This service demonstrates advanced microservice patterns, acting as a protected 
 
 ## 🚀 Key Features
 
-* **Event-Driven Consumer (RabbitMQ):** Asynchronously listens to the `user-registration-queue` to automatically bootstrap user profiles upon account creation in the Auth Service, preventing cross-service HTTP blocking.
+* **Event-Driven Consumer (RabbitMQ):** Asynchronously listens to the `user-registration-queue` to automatically bootstrap user profiles upon account creation in the Auth Service, preventing cross-service HTTP blocking and publishes `ACCOUNT_DEACTIVATED` events to synchronize lockouts across `auth-service` and `notification-service`.
 * **Custom Entity Lifecycle Management:** Implements `org.springframework.data.domain.Persistable<Long>` to handle manually assigned primary keys (received via RabbitMQ) without triggering redundant Hibernate `SELECT` checks before an `INSERT`.
 * **Stateless JWT Validation:** Custom security filter that parses and verifies incoming JWTs using JJWT 0.12.x without querying an authentication database.
 * **Database-per-Service Architecture:** Completely isolated MySQL database running inside Docker, adhering to strict microservice decoupling rules.
@@ -63,7 +63,7 @@ During development I implemented:
 
 1. **Clone the repository:**
    ```bash
-   git clone <your-repo-url>
+   git clone <your-repo-url> and Copy `application.yaml.example` to `application.yaml` and match your `jwt.secret` with `auth-service`.
 2. Start Infrastructure Services: Ensure both MySQL and RabbitMQ are running (via Docker or locally).
 
    ```bash

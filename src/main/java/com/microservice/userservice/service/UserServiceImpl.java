@@ -1,6 +1,7 @@
 package com.microservice.userservice.service;
 
 import com.microservice.userservice.dto.UserProfileResponse;
+import com.microservice.userservice.dto.UserProfileUpdatedEvent;
 import com.microservice.userservice.dto.UserUpdateRequest;
 import com.microservice.userservice.entity.User;
 import com.microservice.userservice.enums.UserStatus;
@@ -9,6 +10,8 @@ import com.microservice.userservice.exception.UserNotFoundException;
 import com.microservice.userservice.publisher.NotificationEventPublisher;
 import com.microservice.userservice.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -20,6 +23,13 @@ public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
     private final NotificationEventPublisher notificationEventPublisher;
+    private final RabbitTemplate rabbitTemplate;
+
+    @Value("${rabbitmq.exchange.name}")
+    private String userExchange;
+
+    @Value("${rabbitmq.routing.profile-updated}")
+    private String profileUpdatedRoutingKey;
 
     @Override
     @Transactional(readOnly = true)
@@ -40,6 +50,18 @@ public class UserServiceImpl implements UserService {
         if (request.profilePictureUrl() != null) user.setProfilePictureUrl(request.profilePictureUrl());
 
         User updatedUser = userRepository.save(user);
+
+        // Broadcast the update to the rest of the microservices
+        UserProfileUpdatedEvent event = new UserProfileUpdatedEvent(
+                updatedUser.getId(),
+                updatedUser.getUsername(),
+                updatedUser.getFirstName(),
+                updatedUser.getLastName(),
+                updatedUser.getPhoneNumber(),
+                updatedUser.getProfilePictureUrl()
+        );
+        rabbitTemplate.convertAndSend(userExchange, profileUpdatedRoutingKey, event);
+
         return mapToResponse(updatedUser);
     }
 

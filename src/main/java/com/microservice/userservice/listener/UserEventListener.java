@@ -44,6 +44,8 @@ public class UserEventListener {
                     .status(UserStatus.ACTIVE)
                     .build();
 
+
+
             userRepository.save(newUser);
             logger.info("Successfully created local user profile for userId: {}", userId);
         } else {

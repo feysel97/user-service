@@ -46,6 +46,10 @@ out/
 .DS_Store
 Thumbs.db
 
-### Spring Boot Configs ###
-src/main/resources/application.yaml
+# Secrets & Local Environment Configs
+.env
 src/main/resources/application.properties
+src/main/resources/application.yml
+src/main/resources/application.yaml
+!src/main/resources/application.properties.example
+!src/main/resources/application.yaml.example

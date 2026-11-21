@@ -1,5 +1,6 @@
 package com.microservice.userservice.controller;
 
+import com.microservice.userservice.client.AuthServiceClient;
 import com.microservice.userservice.dto.UserProfileResponse;
 import com.microservice.userservice.dto.UserUpdateRequest;
 import com.microservice.userservice.service.UserService;
@@ -19,6 +20,8 @@ import java.security.Principal;
 public class UserController {
 
     private final UserService userService;
+    // Add this injection to your controller
+    private final AuthServiceClient authServiceClient;
 
     @GetMapping("/me")
     public ResponseEntity<UserProfileResponse> getMyProfile(Principal principal) {
@@ -49,5 +52,14 @@ public class UserController {
 
         Page<UserProfileResponse> response = userService.searchUsers(keyword, pageable);
         return ResponseEntity.ok(response);
+    }
+
+    // Add this test endpoint
+    @GetMapping("/test-feign")
+    public ResponseEntity<String> testFeignCommunication() {
+        // This triggers the network call to the Auth-Service
+        String responseFromAuth = authServiceClient.checkAuthStatus();
+
+        return ResponseEntity.ok("User-Service called Auth-Service... Response: " + responseFromAuth);
     }
 }
