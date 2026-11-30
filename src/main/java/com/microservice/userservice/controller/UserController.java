@@ -20,7 +20,6 @@ import java.security.Principal;
 public class UserController {
 
     private final UserService userService;
-    // Add this injection to your controller
     private final AuthServiceClient authServiceClient;
 
     @GetMapping("/me")
@@ -54,10 +53,9 @@ public class UserController {
         return ResponseEntity.ok(response);
     }
 
-    // Add this test endpoint
+    // openfeign test endpoint
     @GetMapping("/test-feign")
     public ResponseEntity<String> testFeignCommunication() {
-        // This triggers the network call to the Auth-Service
         String responseFromAuth = authServiceClient.checkAuthStatus();
 
         return ResponseEntity.ok("User-Service called Auth-Service... Response: " + responseFromAuth);

@@ -15,7 +15,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class MediaEventListener {
 
-    private final UserServiceImpl userService; // Inject your UserService
+    private final UserServiceImpl userService;
 
     public MediaEventListener(UserServiceImpl userService) {
         this.userService = userService;
@@ -29,10 +29,8 @@ public class MediaEventListener {
     public void handleFileUploadEvent(FileUploadEvent event) {
         log.info("User-Service updating avatar for user: {}", event.username());
 
-        // Construct the frontend-accessible URL (Update port if needed)
         String fileUrl = "http://localhost:8080/api/v1/media/url/" + event.filename();
 
-        // Use your existing UserUpdateRequest record
         UserUpdateRequest updateRequest = new UserUpdateRequest(null, null, null, fileUrl);
         userService.updateProfile(event.username(), updateRequest);
 

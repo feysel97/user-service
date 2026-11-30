@@ -26,7 +26,6 @@ public class UserEventListener {
         if ("USER_REGISTERED".equals(event.getEventType())) {
             logger.info("Handling USER_REGISTERED event for email: {}", event.getEmail());
 
-            // Safely extract the userId from the metadata map
             Number idNumber = (Number) event.getMetadata().get("userId");
             if (idNumber == null) {
                 logger.error("Failed to process event: userId missing from metadata");
@@ -49,7 +48,6 @@ public class UserEventListener {
             userRepository.save(newUser);
             logger.info("Successfully created local user profile for userId: {}", userId);
         } else {
-            // Ignore other events like PASSWORD_RESET that user-service doesn't care about
             logger.debug("Ignored event type: {}", event.getEventType());
         }
     }

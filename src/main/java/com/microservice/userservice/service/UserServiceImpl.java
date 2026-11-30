@@ -68,7 +68,7 @@ public class UserServiceImpl implements UserService {
     @Override
     @Transactional
     public void deactivateAccount(String username) {
-        User user = fetchUserByUsername(username); // Assuming this throws if not found
+        User user = fetchUserByUsername(username);
 
         user.setStatus(UserStatus.INACTIVE);
         userRepository.save(user);
